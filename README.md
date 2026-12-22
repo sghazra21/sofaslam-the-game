@@ -1,4 +1,4 @@
-# MotionSports
+# Sofa Slam
 
 Motion-controlled sports games that make you move and burn calories.
 
@@ -6,4 +6,4 @@ Motion-controlled sports games that make you move and burn calories.
 - Your phone (iPhone or Android) pairs with the PC and acts as the racket, club or controller.
 - Planned games: tennis, golf, and simple activity games.
 
-Status: design stage, no game code yet.
+Status: design approved, no game code yet.

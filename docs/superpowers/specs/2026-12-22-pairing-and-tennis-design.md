@@ -1,6 +1,6 @@
-# Pairing, two-player tracking and tennis: design
+# Sofa Slam: pairing, two-player tracking and tennis design
 
-Status: waiting for approval
+Status: approved 2026-12-22
 
 "Decided" marks what the project owner chose. "Proposed" marks the author's call, open to correction.
 

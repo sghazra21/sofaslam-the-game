@@ -10,3 +10,4 @@ dist/
 
 # Blender backup files
 *.blend[0-9]*
+certs/

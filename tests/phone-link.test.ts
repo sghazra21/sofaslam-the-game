@@ -85,6 +85,8 @@ test('phones reach their own game, and the game reaches its phones', limit, () =
   assert.equal(room.phoneBase, 'https://phone.test');
   await host.next('phone');
   await host.next('phone');
+  // Phone links read `#1-token`, so a token must never contain a dash.
+  for (const token of room.tokens) assert.match(token, /^[0-9a-f]{32}$/);
   const phone = connect(`${base}?token=${room.tokens[1]}`);
   assert.deepEqual(await host.next('phone'), { type: 'phone', slot: 1, connected: true });
   phone.ws.send('not json');
@@ -96,6 +98,11 @@ test('phones reach their own game, and the game reaches its phones', limit, () =
   assert.ok(swing.age >= 30 && swing.age < 200);
   host.ws.send(JSON.stringify({ type: 'cue', slot: 1, in: 0.8 }));
   assert.equal((await phone.next('cue')).in, 0.8);
+  phone.ws.send(JSON.stringify({ type: 'press', screen: 'nonsense' }));
+  phone.ws.send(JSON.stringify({ type: 'press', screen: 'paused' }));
+  assert.deepEqual(await host.next('press'), { type: 'press', slot: 1, screen: 'paused' });
+  host.ws.send(JSON.stringify({ type: 'screen', slot: 1, screen: 'over' }));
+  assert.equal((await phone.next('screen')).screen, 'over');
   const newer = connect(`${base}?token=${room.tokens[1]}`);
   assert.equal(await phone.closed, 4001);
   await host.next('phone');

@@ -12,6 +12,7 @@
     "play": "vite build && node server/main.ts",
     "test": "node --test \"tests/*.test.ts\"",
     "check": "tsc --noEmit",
+    "watch-match": "node scripts/watch-match.ts",
     "fake-phone": "node scripts/fake-phone.ts"
   },
   "dependencies": {

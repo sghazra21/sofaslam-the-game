@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2f6fd6" />
+    <title>Sofa Slam racket</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <p id="who"></p>
+      <button id="pause" hidden>Pause</button>
+    </header>
+    <main>
+      <div aria-live="polite">
+        <h1 id="title"></h1>
+        <p id="help"></p>
+      </div>
+      <button id="start">Start</button>
+      <button id="go" hidden></button>
+      <button id="ball" aria-label="Swing" hidden></button>
+    </main>
+    <script type="module" src="/src/phone.ts"></script>
+  </body>
+</html>

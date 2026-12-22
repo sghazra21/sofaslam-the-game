@@ -14,7 +14,7 @@ type Room = {
 
 const MAX_ROOMS = 500;
 const MAX_PER_SECOND = 40;
-const secret = () => randomBytes(16).toString('base64url');
+const secret = () => randomBytes(16).toString('hex');
 
 /** Joins each PC page to its two phones. `phoneBase` is the address phones should open, or null to use the page's own. */
 export function createRelay(phoneBase: string | null, { keepRoom = 60_000, beat = 2000 } = {}) {

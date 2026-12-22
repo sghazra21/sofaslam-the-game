@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sofa Slam</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <canvas id="court" aria-label="Tennis court"></canvas>
+
+    <main id="menu" hidden>
+      <h1>Sofa Slam</h1>
+      <form id="setup">
+        <fieldset class="choice">
+          <legend>Who is playing?</legend>
+          <label><input type="radio" name="mode" value="solo" checked /><span>Me against the computer</span></label>
+          <label><input type="radio" name="mode" value="duo" /><span>Two of us</span></label>
+        </fieldset>
+        <fieldset class="choice" id="levels">
+          <legend>Computer level</legend>
+          <label><input type="radio" name="level" value="easy" checked /><span>Easy</span></label>
+          <label><input type="radio" name="level" value="medium" /><span>Medium</span></label>
+          <label><input type="radio" name="level" value="hard" /><span>Hard</span></label>
+        </fieldset>
+        <div id="players"></div>
+        <div id="extras">
+          <label><input type="checkbox" id="webcam" /> Move with my body, using the webcam</label>
+          <label>Weight for calories <input type="number" id="weight" min="25" max="250" step="1" /> kg</label>
+        </div>
+        <p id="notice" role="status"></p>
+        <p class="small">Clear some space around you and hold your phone tightly.</p>
+        <button class="go">Play</button>
+      </form>
+    </main>
+
+    <div id="hud" hidden>
+      <div id="score">
+        <div class="side one"><b></b><span></span></div>
+        <div class="side two"><b></b><span></span></div>
+      </div>
+      <p id="rally"></p>
+      <div id="tools">
+        <button id="mute" aria-pressed="false">Mute</button>
+        <button id="pause">Pause</button>
+      </div>
+      <p id="callout" aria-live="polite"></p>
+      <p id="hint"></p>
+    </div>
+
+    <dialog id="paused">
+      <h2>Paused</h2>
+      <p id="why"></p>
+      <button class="go" id="resume">Resume</button>
+      <button id="quit">Quit to menu</button>
+    </dialog>
+
+    <dialog id="results">
+      <h2></h2>
+      <p id="final"></p>
+      <dl></dl>
+      <button class="go" id="rematch">Play again</button>
+      <button id="back">Change setup</button>
+    </dialog>
+
+    <video id="mirror" muted playsinline hidden></video>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

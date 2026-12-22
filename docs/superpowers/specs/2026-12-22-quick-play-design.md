@@ -62,6 +62,7 @@ The server refuses unknown tokens, PC connections from other origins, malformed 
 - Players run to the ball automatically. With the webcam on, body position leads and the game helps a little. If a body is lost for half a second, automatic running takes over.
 - Bots follow the same physics and rules. Levels change reaction time, running speed, timing error, power and missed swings.
 - Two players get a split screen, each view behind its player.
+- Nobody needs the PC keyboard or mouse while playing. The phone shows one button for the current screen: Play, Pause, Resume or Play again. Each press names the screen it answers, so a late or double press does nothing. Choosing characters and level, and leaving a match, stay on the PC.
 - Keyboard play works for testing: Space for player 1, Enter for player 2, with A/D and left/right to aim.
 
 ## Calories
@@ -75,7 +76,7 @@ Webcam video is processed in the PC browser and never sent. The pose model itsel
 ## Checks
 
 - Automated: swing detection, message validation, relay, certificate, ball physics, scoring, bot levels, calories, player assignment.
-- Simulated: full matches played by bots, and fake phones playing through the real server.
+- Simulated: full matches played by bots, and fake phones playing through the real server. `npm run watch-match` plays whole matches in a real browser from the phones alone, saves pictures, and reports frame rate and page errors.
 - Not possible until real devices are used: iPhone and Android permission prompts, certificate acceptance, swing threshold tuning, webcam tracking of people.
 
 ## Later phases

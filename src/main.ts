@@ -88,6 +88,7 @@ function notice(text: string) {
 async function receive(message: ServerMessage) {
   if (message.type === 'room') {
     notice('');
+    $('#warning').hidden = !message.phoneBase;
     for (const slot of SLOTS) {
       const link = `${message.phoneBase ?? location.origin}/phone#${slot + 1}-${message.tokens[slot]}`;
       const image = document.querySelectorAll<HTMLImageElement>('.pair img')[slot]!;
@@ -298,8 +299,7 @@ $('#back').onclick = toMenu;
 results.addEventListener('cancel', toMenu);
 $('#mute').onclick = (e) => {
   const button = e.currentTarget as HTMLButtonElement;
-  const on = button.getAttribute('aria-pressed') !== 'true';
-  button.setAttribute('aria-pressed', String(on));
+  const on = button.textContent === 'Mute';
   button.textContent = on ? 'Unmute' : 'Mute';
   setMuted(on);
 };

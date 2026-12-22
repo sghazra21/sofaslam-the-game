@@ -1,5 +1,7 @@
 # Phone Connection Test Implementation Plan
 
+> **Superseded** by [2026-12-22-quick-play.md](2026-12-22-quick-play.md), which includes the phone connection. Kept for its reasoning.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Prove that a real iPhone and a real Android phone can stream motion data to the PC at the same time, over local HTTPS.

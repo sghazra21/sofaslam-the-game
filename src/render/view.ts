@@ -230,7 +230,7 @@ export class GameView {
       const p = match.players[i];
       const look = new THREE.Vector3(p.pos.x * 0.3 + match.ball.pos.x * 0.15, 0.7, -p.side * 2);
       const back = Math.max(HOME, p.side * p.pos.z); // stay behind a player chasing a deep ball
-      const at = new THREE.Vector3(p.pos.x * 0.62, 4.9, p.side * (back + 7.4));
+      const at = new THREE.Vector3(p.pos.x * 0.62, 4.9, p.side * (back + 8.6));
       if (mode === 'split') at.set(p.pos.x * 0.8, 4.4, p.side * (back + 7.2));
       if (mode === 'orbit') {
         const a = this.time * 0.07 + 0.7;

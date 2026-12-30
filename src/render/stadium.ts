@@ -26,6 +26,24 @@ function courtTexture() {
     c.fillRect(-W, -S, W * 2, S * 2);
     c.fillStyle = 'rgba(255,255,255,0.05)';
     for (let z = -L; z < L; z += 3) c.fillRect(-D, z, D * 2, 1.5);
+    // Grit, and paint worn pale where players stand
+    const random = seeded();
+    for (let i = 0; i < 14000; i++) {
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(10,30,80,0.10)';
+      const size = 0.02 + random() * 0.05;
+      c.fillRect((random() - 0.5) * HALF_X * 2, (random() - 0.5) * HALF_Z * 2, size, size);
+    }
+    for (const z of [-L - 0.3, L + 0.3]) {
+      c.save();
+      c.translate(0, z);
+      c.scale(3.6, 1.1);
+      const worn = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      worn.addColorStop(0, 'rgba(255,255,255,0.16)');
+      worn.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = worn;
+      c.fillRect(-1, -1, 2, 2);
+      c.restore();
+    }
     c.strokeStyle = '#fff';
     c.lineWidth = 0.09;
     c.strokeRect(-D, -L, D * 2, L * 2);
@@ -36,6 +54,21 @@ function courtTexture() {
     for (const z of [-L, L]) { c.moveTo(0, z); c.lineTo(0, z - Math.sign(z) * 0.3); }
     c.stroke();
   });
+}
+
+function grassTexture() {
+  const grass = canvasTexture(256, 256, (c) => {
+    c.fillStyle = '#7ccb5c';
+    c.fillRect(0, 0, 256, 256);
+    const random = seeded();
+    for (let i = 0; i < 1500; i++) {
+      c.fillStyle = ['#6fbe52', '#8bd76a', '#74c456'][i % 3]!;
+      c.fillRect(random() * 256, random() * 256, 2, 4 + random() * 7);
+    }
+  });
+  grass.wrapS = grass.wrapT = THREE.RepeatWrapping;
+  grass.repeat.set(70, 70);
+  return grass;
 }
 
 function banner(text: string, back: string, front: string) {
@@ -54,9 +87,9 @@ function buildNet() {
   const net = new THREE.Group();
   const width = 12.8;
   const sag = (x: number) => 0.92 + 0.15 * (x / (width / 2)) ** 2;
-  const mesh = new THREE.PlaneGeometry(width, 1, 32, 1);
+  const mesh = new THREE.PlaneGeometry(width, 1, 32, 5);
   const p = mesh.attributes.position!;
-  for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) > 0 ? sag(p.getX(i)) : 0.03);
+  for (let i = 0; i < p.count; i++) p.setY(i, 0.03 + (sag(p.getX(i)) - 0.03) * (p.getY(i) + 0.5));
   const holes = canvasTexture(64, 64, (c) => {
     c.strokeStyle = '#20304a';
     c.lineWidth = 9;
@@ -64,7 +97,9 @@ function buildNet() {
   });
   holes.wrapS = holes.wrapT = THREE.RepeatWrapping;
   holes.repeat.set(120, 9);
-  net.add(new THREE.Mesh(mesh, new THREE.MeshBasicMaterial({ map: holes, transparent: true, side: THREE.DoubleSide, depthWrite: false })));
+  const cords = new THREE.Mesh(mesh, new THREE.MeshBasicMaterial({ map: holes, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+  cords.frustumCulled = false; // physics moves its corners
+  net.add(cords);
   const curve = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => {
     const x = (i / 8 - 0.5) * width;
     return new THREE.Vector3(x, sag(x), 0);
@@ -78,7 +113,7 @@ function buildNet() {
   const strap = part(new THREE.BoxGeometry(0.07, 0.9, 0.02), toon(0xffffff), false);
   strap.position.y = 0.45;
   net.add(strap);
-  return net;
+  return { net, cloth: p as THREE.BufferAttribute };
 }
 
 function buildUmpire() {
@@ -102,7 +137,7 @@ function buildUmpire() {
   return chair;
 }
 
-export type Stadium = { group: THREE.Group; sun: THREE.DirectionalLight; update: (time: number, excitement: number) => void };
+export type Stadium = { group: THREE.Group; net: THREE.BufferAttribute; walls: { x: number; z: number }; update: (time: number, excitement: number) => void };
 
 export function buildStadium(): Stadium {
   const group = new THREE.Group();
@@ -116,7 +151,7 @@ export function buildStadium(): Stadium {
       vec3 c = mix(vec3(1.0, 0.86, 0.68), vec3(0.50, 0.82, 0.98), smoothstep(-0.02, 0.18, h));
       gl_FragColor = vec4(mix(c, vec3(0.16, 0.48, 0.90), smoothstep(0.15, 0.8, h)), 1.0); }`,
   }));
-  group.add(sky, new THREE.HemisphereLight(0xdff1ff, 0x86b36a, 1.7));
+  group.add(sky, new THREE.HemisphereLight(0xe4f1ff, 0xa9b98a, 1.75));
 
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.4);
   sun.position.set(-14, 24, 9);
@@ -124,13 +159,15 @@ export function buildStadium(): Stadium {
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 20, bottom: -20, near: 1, far: 60 });
   sun.shadow.normalBias = 0.03;
+  sun.shadow.radius = 3;
   group.add(sun);
 
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 48).rotateX(-Math.PI / 2), toon(0x7ccb5c));
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: grassTexture() }));
   ground.position.y = -0.03;
   const court = new THREE.Mesh(new THREE.PlaneGeometry(HALF_X * 2, HALF_Z * 2).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: courtTexture() }));
   court.receiveShadow = true;
-  group.add(ground, court, buildNet(), buildUmpire());
+  const { net, cloth } = buildNet();
+  group.add(ground, court, net, buildUmpire());
 
   // Low boards round the court
   const long = banner('SOFA SLAM', '#ff5d5d', '#fff');
@@ -162,28 +199,54 @@ export function buildStadium(): Stadium {
       group.add(step);
       for (let z = -16; z <= 16; z += 0.86) if (random() > 0.14) seats.push({ x, y: 0.8 + row * 0.62, z: z + random() * 0.2 });
     }
-    const roof = part(new THREE.BoxGeometry(6.5, 0.22, 35), toon(side < 0 ? 0xff7a59 : 0x5b6ee1), false);
-    roof.position.set(side * (HALF_X + 6), 8.2, 0);
-    roof.rotation.z = side * 0.16;
-    roof.castShadow = false;
-    group.add(roof);
-    for (const z of [-16, 0, 16]) {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 8.2, 10), toon(0xffffff));
-      pole.position.set(side * (HALF_X + 7.9), 4.1, z);
-      group.add(pole);
+    // Striped canopy: high at the court edge, curving down to posts at the back
+    const over = (k: number) => new THREE.Vector3(side * (HALF_X + 8.4 - k * 6.6), 6.2 + Math.sin(k * 1.9) * 2.6, 0);
+    const canopy = new THREE.PlaneGeometry(1, 1, 12, 1);
+    const corner = canopy.attributes.position!;
+    for (let i = 0; i < corner.count; i++) {
+      const at = over(corner.getX(i) + 0.5);
+      corner.setXYZ(i, at.x, at.y, corner.getY(i) * 35);
     }
+    canopy.computeVertexNormals();
+    const stripes = canvasTexture(64, 256, (c) => {
+      for (let i = 0; i < 14; i++) {
+        c.fillStyle = i % 2 ? '#fff6e6' : side < 0 ? '#ff7a59' : '#5b6ee1';
+        c.fillRect(0, (i * 256) / 14, 64, 256 / 14 + 1);
+      }
+    });
+    group.add(new THREE.Mesh(canopy, new THREE.MeshLambertMaterial({ map: stripes, side: THREE.DoubleSide })));
+    const rib = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.75, 1].map(over)), 16, 0.09, 6);
+    const white = toon(0xffffff);
+    for (const z of [-17.5, -10.5, -3.5, 3.5, 10.5, 17.5]) {
+      const beam = new THREE.Mesh(rib, white);
+      beam.position.set(0, -0.1, z);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 6.2, 10), white);
+      pole.position.set(side * (HALF_X + 8.4), 3.1, z);
+      group.add(beam, pole);
+    }
+    const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 35.2, 8).rotateX(Math.PI / 2), white);
+    edge.position.copy(over(1));
+    group.add(edge);
   }
   const bodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.21, 0.34, 4, 10), toon(0xffffff), seats.length);
   const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.19, 12, 10), toon(0xffffff), seats.length);
-  bodies.frustumCulled = heads.frustumCulled = false;
+  const hair = new THREE.InstancedMesh(new THREE.SphereGeometry(0.205, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.52), toon(0xffffff), seats.length);
+  const arms = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.055, 0.34, 3, 6).translate(0, 0.2, 0), toon(0xffffff), seats.length * 2);
+  bodies.frustumCulled = heads.frustumCulled = hair.frustumCulled = arms.frustumCulled = false;
   const shirts = [0xff6b6b, 0xffd93d, 0x4d96ff, 0x6bcb77, 0xffffff, 0xc77dff, 0xff9f45];
   const skins = [0xf6c9a4, 0xd99a6c, 0x9c6540, 0x6b4229];
   const beat = seats.map(() => random() * Math.PI * 2);
+  const pick = (from: number[]) => new THREE.Color(from[Math.floor(random() * from.length)]);
+  const hairs = [0x2b1d18, 0x5a3825, 0xd9a441, 0x8d8d99, 0xb5502c, 0xff5d5d];
   seats.forEach((_, i) => {
-    bodies.setColorAt(i, new THREE.Color(shirts[Math.floor(random() * shirts.length)]));
-    heads.setColorAt(i, new THREE.Color(skins[Math.floor(random() * skins.length)]));
+    const skin = pick(skins);
+    bodies.setColorAt(i, pick(shirts));
+    heads.setColorAt(i, skin);
+    arms.setColorAt(i * 2, skin);
+    arms.setColorAt(i * 2 + 1, skin);
+    hair.setColorAt(i, pick(hairs));
   });
-  group.add(bodies, heads);
+  group.add(bodies, heads, hair, arms);
 
   // Hills, trees and clouds
   for (let i = 0; i < 16; i++) {
@@ -227,17 +290,31 @@ export function buildStadium(): Stadium {
   group.add(clouds);
 
   const matrix = new THREE.Matrix4();
+  const shoulder = new THREE.Vector3();
+  const turn = new THREE.Quaternion();
+  const angles = new THREE.Euler();
+  const one = new THREE.Vector3(1, 1, 1);
   return {
     group,
-    sun,
+    net: cloth,
+    walls: { x: HALF_X, z: HALF_Z },
     update(time, excitement) {
       clouds.rotation.y = time * 0.004;
       seats.forEach((s, i) => {
         const hop = Math.abs(Math.sin(time * (2 + excitement * 5) + beat[i]!)) * (0.04 + excitement * 0.34);
         bodies.setMatrixAt(i, matrix.makeTranslation(s.x, s.y + 0.36 + hop, s.z));
         heads.setMatrixAt(i, matrix.makeTranslation(s.x, s.y + 0.88 + hop, s.z));
+        hair.setMatrixAt(i, matrix.makeTranslation(s.x, s.y + 0.91 + hop, s.z));
+        // Arms hang when it is quiet and go up in a wave that runs along the stand
+        const wave = Math.max(0, Math.sin(time * 3 - s.z * 0.35));
+        const up = Math.min(1, excitement * (0.55 + wave * 0.9));
+        for (const hand of [-1, 1]) {
+          const swing = 2.7 - up * 2.35 + Math.sin(time * 9 + beat[i]!) * 0.22 * up;
+          turn.setFromEuler(angles.set(hand * swing, 0, Math.sign(s.x) * 0.35 * (1 - up)));
+          arms.setMatrixAt(i * 2 + (hand + 1) / 2, matrix.compose(shoulder.set(s.x, s.y + 0.6 + hop, s.z + hand * 0.21), turn, one));
+        }
       });
-      bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+      for (const mesh of [bodies, heads, hair, arms]) mesh.instanceMatrix.needsUpdate = true;
     },
   };
 }

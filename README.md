@@ -78,3 +78,5 @@ npm run watch-match -- pictures duo
 `watch-match` needs the game running and Chrome installed. It plays a whole match with fake phones and saves pictures. Use `solo`, `duo` or `learn` (the tutorial).
 
 The design is in [docs/superpowers/specs/2026-12-22-quick-play-design.md](docs/superpowers/specs/2026-12-22-quick-play-design.md).
+
+Rules and ball flight are plain TypeScript in `src/game/`. Jolt Physics (`src/render/physics.ts`) only moves what is for show: falling players, dropped rackets, loose balls and the net. The game still plays if it fails to load.

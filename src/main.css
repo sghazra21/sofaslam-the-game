@@ -93,6 +93,9 @@ legend { padding: 0; margin-bottom: 0.35rem; font-weight: 600; }
 dialog { margin: auto; width: min(92vw, 29rem); border-radius: 0; }
 dialog[open] { display: grid; gap: 0.9rem; }
 dialog::backdrop { background: rgb(23 36 77 / 0.45); }
+/* Leaves the winner, shown in the middle, in view. */
+#results::backdrop { background: rgb(23 36 77 / 0.15); }
+@media (min-width: 1100px) { #results.aside { margin-left: 4vw; } }
 #final { font-size: 3.6rem; line-height: 1; font-weight: 700; }
 dl { display: grid; grid-template-columns: 1fr auto; gap: 0.3rem 1rem; }
 dd { font-weight: 700; text-align: right; }

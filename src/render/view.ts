@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HOME, TOSS, type GameEvent, type Match, type Slot } from '../game/match.ts';
 import type { Quat } from '../shared/racket.ts';
 import { Character, type Look } from './character.ts';
+import { Physics, place } from './physics.ts';
 import { buildStadium } from './stadium.ts';
 import { part, toon } from './toon.ts';
 
@@ -9,6 +10,7 @@ export type CameraMode = 'orbit' | 'solo' | 'split';
 
 const PARTICLES = 260;
 const TRAIL = 16;
+const LOOSE = 48;
 const CONFETTI = [0xff5d5d, 0xffd84a, 0x4d96ff, 0x6bcb77, 0xc77dff];
 
 type Particle = { pos: THREE.Vector3; vel: THREE.Vector3; life: number; full: number; size: number; gravity: number; spin: number };
@@ -34,6 +36,11 @@ export class GameView {
   private ratio = Math.min(devicePixelRatio, 2);
   private slow = 0;
   private confettiFor = 0;
+  private physics: Physics | null = null;
+  private loose = new THREE.InstancedMesh(this.ball.geometry, this.ball.material, LOOSE);
+  private phase = '';
+  private lastVel = new THREE.Vector3();
+  private overFor = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -49,7 +56,9 @@ export class GameView {
       TRAIL,
     );
     this.dust = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), PARTICLES);
-    this.trail.frustumCulled = this.dust.frustumCulled = false;
+    this.trail.frustumCulled = this.dust.frustumCulled = this.loose.frustumCulled = false;
+    this.loose.castShadow = true;
+    this.loose.count = 0;
     for (let i = 0; i < PARTICLES; i++) {
       this.particles.push({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), life: 0, full: 1, size: 0, gravity: 0, spin: 0 });
       this.dust.setColorAt(i, new THREE.Color(0xffffff));
@@ -61,12 +70,23 @@ export class GameView {
       );
       this.rings.push(ring);
     }
-    this.scene.add(this.stadium.group, this.ball, this.trail, this.dust, ...this.rings);
+    this.scene.add(this.stadium.group, this.ball, this.loose, this.trail, this.dust, ...this.rings);
     this.resize();
     addEventListener('resize', () => this.resize());
+    this.loadPhysics().catch((error) => console.warn('Playing without loose physics:', error));
+  }
+
+  /** Jolt only moves things that no longer count: the rules never depend on it. */
+  private async loadPhysics() {
+    const [{ default: init }, { default: url }] = await Promise.all([
+      import('jolt-physics/wasm'),
+      import('jolt-physics/jolt-physics.wasm.wasm?url'),
+    ]);
+    this.physics = new Physics(await init({ locateFile: () => url }), this.stadium.net, 33, this.stadium.walls);
   }
 
   setPlayers(looks: [Look, Look]) {
+    this.physics?.reset();
     for (const c of this.characters) this.scene.remove(c.root);
     this.characters = looks.map((look, i) => {
       const c = new Character(look);
@@ -76,7 +96,8 @@ export class GameView {
     });
     this.path = [];
     this.snap = true;
-    this.confettiFor = 0;
+    this.confettiFor = this.overFor = 0;
+    this.phase = '';
   }
 
   handle(events: GameEvent[], match: Match) {
@@ -90,9 +111,13 @@ export class GameView {
         this.burst(e.pos, 8 + Math.round(e.power * 10), 0xfff3a0, 3 + e.power * 3, 0.07, 0.3, 2);
         this.shake = Math.max(this.shake, e.power * 0.09);
         this.path = [];
+        this.characters[e.slot]!.finish(e.shot);
       }
       if (e.type === 'bounce') this.burst(e.pos, 7, 0xffffff, 1.3, 0.09, 0.4, 1);
-      if (e.type === 'net') this.burst(e.pos, 10, 0xffffff, 1.6, 0.06, 0.4, 3);
+      if (e.type === 'net') {
+        this.burst(e.pos, 10, 0xffffff, 1.6, 0.06, 0.4, 3);
+        this.physics?.kickNet(e.pos, this.lastVel.z);
+      }
       if (e.type === 'point') this.excitement = 1;
       if (e.type === 'over') {
         this.characters[e.slot]!.mood = 'celebrate';
@@ -125,8 +150,10 @@ export class GameView {
     this.adapt(dt);
     this.excitement = Math.max(match.phase === 'over' ? 0.9 : 0.06, this.excitement - dt * 0.45);
     this.stadium.update(this.time, this.excitement);
+    this.dropThings(dt, match);
     this.drawPlayers(dt, match);
     this.drawBall(match);
+    this.drawLoose(dt);
     this.drawParticles(dt);
     this.drawRings(match);
     this.moveCameras(dt, match, mode);
@@ -152,11 +179,54 @@ export class GameView {
     if (c) c.tilt = q && new THREE.Quaternion(...q).normalize();
   }
 
+  /** Hands the dead ball, and at the end the loser, over to physics. */
+  private dropThings(dt: number, match: Match) {
+    const { physics } = this;
+    if (physics && match.phase !== this.phase && this.phase && (this.phase === 'point' || match.phase === 'over')) {
+      physics.dropBall(this.ball.position, this.lastVel);
+    }
+    this.phase = match.phase;
+    if (match.phase !== 'over') return;
+    const before = this.overFor;
+    this.overFor += dt;
+    if (!before || (before < 2.8 && this.overFor >= 2.8)) this.snap = true; // cut, do not glide
+    if (!physics) return;
+    const lost = match.score[0] > match.score[1] ? 1 : 0;
+    const loser = this.characters[lost]!;
+    if (this.overFor > 0.7 && !loser.flopped) {
+      loser.root.updateMatrixWorld(true);
+      const { side } = match.players[lost];
+      physics.dropRacket(loser.dropped, new THREE.Vector3(1.2 * side, 2.6, -1.5 * side));
+      physics.flop(loser.bones(), new THREE.Vector3(0, 0.6, 1.4 * side), lost);
+      loser.flopped = true;
+    }
+    if (this.overFor > 2.5 && this.overFor < 7 && Math.floor(this.overFor * 7) > Math.floor(before * 7)) {
+      const { pos } = match.players[1 - lost as Slot];
+      const at = new THREE.Vector3(pos.x + (Math.random() - 0.5) * 5, 6, pos.z + (Math.random() - 0.5) * 3);
+      physics.dropBall(at, new THREE.Vector3(Math.random() - 0.5, -1, Math.random() - 0.5));
+    }
+  }
+
+  private drawLoose(dt: number) {
+    const { physics } = this;
+    if (!physics) return;
+    physics.step(dt);
+    const m = new THREE.Matrix4();
+    this.loose.count = physics.balls.length;
+    physics.balls.forEach((body, i) => {
+      place(body, m);
+      this.loose.setMatrixAt(i, m);
+    });
+    this.loose.instanceMatrix.needsUpdate = true;
+  }
+
   private drawPlayers(dt: number, match: Match) {
     for (const slot of [0, 1] as Slot[]) {
       const p = match.players[slot];
       const c = this.characters[slot]!;
+      if (c.flopped) continue;
       c.root.position.set(p.pos.x, 0, p.pos.z);
+      this.physics?.movePlayer(slot, c.root.position, dt);
       const wait = match.meet && slot === match.receiver && match.phase === 'rally' ? match.meet.time - match.time : 9;
       const prepare = THREE.MathUtils.clamp((0.75 - wait) / 0.3, 0, 1) * (wait > -0.25 ? 1 : 0);
       const { pos } = match.ball;
@@ -169,6 +239,8 @@ export class GameView {
   private drawBall(match: Match) {
     const { pos, vel } = match.ball;
     this.ball.position.set(pos.x, pos.y, pos.z);
+    this.ball.visible = match.phase !== 'over' || !this.physics;
+    this.lastVel.set(vel.x, vel.y, vel.z);
     const speed = Math.hypot(vel.x, vel.y, vel.z);
     const long = 1 + Math.min(0.55, speed * 0.018);
     if (speed > 0.5) this.ball.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(vel.x, vel.y, vel.z).divideScalar(speed));
@@ -244,9 +316,12 @@ export class GameView {
         at.set(Math.sin(a) * 10.5, 4.6 + Math.sin(a * 0.7), Math.cos(a) * 16);
         look.set(0, 0.6, 0);
       } else if (match.phase === 'over') {
-        const winner = match.players[match.score[0] > match.score[1] ? 0 : 1];
-        look.set(winner.pos.x, 1.1, winner.pos.z);
-        at.set(winner.pos.x + Math.sin(this.time * 0.3) * 1.6, 1.9, winner.pos.z - winner.side * 4.6);
+        // Split screen shows each player their own; otherwise the loser drops first, then the winner.
+        const won: Slot = match.score[0] > match.score[1] ? 0 : 1;
+        const falling = this.physics && this.overFor < 2.8;
+        const star = match.players[mode === 'split' ? i : falling ? (1 - won as Slot) : won];
+        look.set(star.pos.x, this.characters[star === match.players[won] ? won : 1 - won]!.flopped ? 0.5 : 1.1, star.pos.z);
+        at.set(star.pos.x + Math.sin(this.time * 0.3) * 1.6, 1.9, star.pos.z - star.side * 4.6);
       }
       camera.position.lerp(at, follow);
       this.looks[i]!.lerp(look, follow);

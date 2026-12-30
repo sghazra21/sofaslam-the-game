@@ -4,7 +4,8 @@
  * Needs the game running (npm run play) and Chrome installed; set CHROME if it lives elsewhere.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -79,5 +80,6 @@ try {
   for (const phone of phones) phone.kill();
   browser.kill();
   await sleep(1000);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  // The async version retries while Chrome still lets go of its files; rmSync gave up at once.
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }

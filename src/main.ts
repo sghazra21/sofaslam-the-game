@@ -306,6 +306,7 @@ function finish(winner: Slot) {
   sounds.over();
   for (const slot of SLOTS) if (human(slot)) send({ type: 'end', slot } satisfies HostMessage);
   callout('Game, set, sofa!');
+  results.classList.toggle('aside', playing !== 'duo');
   results.querySelector('h2')!.textContent = playing === 'duo' ? `Player ${winner + 1} wins` : winner === 0 ? 'You win' : 'Computer wins';
   $('#final').textContent = `${match.score[0]} to ${match.score[1]}`;
   const rows = [['Longest rally', String(match.longest)]];

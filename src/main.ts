@@ -2,7 +2,7 @@ import '@fontsource-variable/fredoka';
 import './main.css';
 import QRCode from 'qrcode';
 import { setMuted, sounds, startAudio } from './audio.ts';
-import { assignBodies } from './bodies.ts';
+import { Bodies } from './bodies.ts';
 import type { Level } from './game/bot.ts';
 import { calories } from './game/calories.ts';
 import { Match, type GameEvent } from './game/match.ts';
@@ -149,6 +149,7 @@ function stayAwake() {
 }
 
 function start() {
+  bodies.centre();
   stayAwake();
   startAudio();
   localStorage.setItem('weight', String(weightKg()));
@@ -292,7 +293,10 @@ setup.addEventListener('submit', (e) => {
 $('#pause').onclick = () => pause();
 $('#resume').onclick = () => paused.close();
 // Closing gives focus back to the Pause button, where Space would pause again instead of swinging.
-paused.addEventListener('close', () => (document.activeElement as HTMLElement | null)?.blur());
+paused.addEventListener('close', () => {
+  bodies.centre();
+  (document.activeElement as HTMLElement | null)?.blur();
+});
 $('#quit').onclick = toMenu;
 $('#rematch').onclick = start;
 $('#back').onclick = toMenu;
@@ -308,6 +312,7 @@ $('#mute').onclick = (e) => {
 
 let stopCamera: (() => void) | null = null;
 const lastSeen = [0, 0];
+const bodies = new Bodies();
 
 webcam.onchange = async () => {
   if (!webcam.checked) {
@@ -320,8 +325,8 @@ webcam.onchange = async () => {
   notice('Starting the webcam.');
   try {
     const { trackBodies } = await import('./camera.ts');
-    stopCamera = await trackBodies(video, (hips) => {
-      const lanes = assignBodies(hips, [true, playing === 'duo']);
+    stopCamera = await trackBodies(video, (people) => {
+      const lanes = bodies.see(people, playing === 'duo', performance.now());
       for (const slot of SLOTS) {
         if (lanes[slot] === null || !human(slot)) continue;
         match.players[slot].body = lanes[slot];
@@ -329,7 +334,7 @@ webcam.onchange = async () => {
       }
     });
     video.hidden = false;
-    notice('Webcam on. Stand where it can see your hips.');
+    notice('Webcam on. Sit or stand where it can see your head, then lean left and right to move.');
   } catch (error) {
     console.warn('Webcam did not start', error);
     webcam.checked = false;

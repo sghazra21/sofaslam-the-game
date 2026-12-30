@@ -95,6 +95,9 @@ export class Character {
   private stride = 0;
   private pace = 0;
   private hand = READY.hand.clone();
+  /** How the player's phone is held: the racket follows it between swings. */
+  tilt: THREE.Quaternion | null = null;
+  private held = 0;
   private aim = READY.racket.clone();
   private left = V(-0.2, 1, -0.4);
   private twist = 0;
@@ -291,7 +294,10 @@ export class Character {
       this.hands[i]!.position.copy(hand);
       if (side > 0) {
         this.racket.position.copy(hand);
-        this.racket.quaternion.setFromUnitVectors(UP, this.aim.clone().normalize());
+        this.held += (Number(!!this.tilt && playing && !this.swing) - this.held) * damp(12, dt);
+        const pose = new THREE.Quaternion().setFromUnitVectors(UP, this.aim.clone().normalize());
+        if (this.tilt) pose.slerp(this.tilt, this.held);
+        this.racket.quaternion.slerp(pose, this.swing ? 1 : damp(25, dt));
       }
 
       const cycle = this.stride + (side > 0 ? Math.PI : 0);

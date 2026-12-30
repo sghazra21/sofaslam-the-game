@@ -10,7 +10,10 @@
   <body>
     <header>
       <p id="who"></p>
-      <button id="pause" hidden>Pause</button>
+      <div>
+        <button id="finish" hidden>Finish</button>
+        <button id="pause" hidden>Pause</button>
+      </div>
     </header>
     <main>
       <div aria-live="polite">
@@ -18,7 +21,10 @@
         <p id="help"></p>
       </div>
       <button id="start">Start</button>
-      <button id="go" hidden></button>
+      <div class="buttons">
+        <button id="go" hidden></button>
+        <button id="alt" hidden></button>
+      </div>
       <button id="ball" aria-label="Swing" hidden></button>
     </main>
     <script type="module" src="/src/phone.ts"></script>

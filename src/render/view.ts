@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HOME, TOSS, type GameEvent, type Match, type Slot } from '../game/match.ts';
+import type { Quat } from '../shared/racket.ts';
 import { Character, type Look } from './character.ts';
 import { buildStadium } from './stadium.ts';
 import { part, toon } from './toon.ts';
@@ -143,6 +144,12 @@ export class GameView {
       camera.updateProjectionMatrix();
       this.renderer.render(this.scene, camera);
     }
+  }
+
+  /** How the player's phone is held, or null when there is no phone. */
+  setTilt(slot: Slot, q: Quat | null) {
+    const c = this.characters[slot];
+    if (c) c.tilt = q && new THREE.Quaternion(...q).normalize();
   }
 
   private drawPlayers(dt: number, match: Match) {

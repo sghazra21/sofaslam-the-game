@@ -25,13 +25,16 @@
         </fieldset>
         <div id="players"></div>
         <div id="extras">
-          <label><input type="checkbox" id="webcam" /> Move with my body, using the webcam</label>
+          <label><input type="checkbox" id="webcam" /> Move by leaning, using the webcam. Sitting is fine.</label>
           <label>Weight for calories <input type="number" id="weight" min="25" max="250" step="1" /> kg</label>
         </div>
         <p id="notice" role="status"></p>
         <p class="small" id="warning" hidden>The first time, your phone warns that this page is not trusted. That is this PC: open the details and continue.</p>
         <p class="small">Clear some space around you and hold your phone tightly.</p>
-        <button class="go">Play</button>
+        <div id="starts">
+          <button class="go">Play</button>
+          <button type="button" id="learn">Learn the shots</button>
+        </div>
       </form>
     </main>
 
@@ -45,6 +48,13 @@
         <button id="mute">Mute</button>
         <button id="pause">Pause</button>
       </div>
+      <section id="lesson" hidden>
+        <small></small>
+        <h2></h2>
+        <p id="how"></p>
+        <progress max="2" aria-label="Good shots in this lesson"></progress>
+        <button id="skip">Skip</button>
+      </section>
       <p id="callout" aria-live="polite"></p>
       <p id="hint"></p>
     </div>

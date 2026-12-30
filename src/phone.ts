@@ -1,11 +1,13 @@
 import '@fontsource-variable/fredoka';
 import './phone.css';
 import { SwingDetector } from './shared/swing.ts';
+import { Racket } from './shared/racket.ts';
 import type { HostMessage, PhoneMessage, Screen } from './shared/messages.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 const [player, token] = location.hash.slice(1).split('-');
 const detector = new SwingDetector();
+const racket = new Racket();
 let ws: WebSocket | null = null;
 let tries = 0;
 let moving = false;
@@ -25,20 +27,26 @@ function send(message: PhoneMessage) {
 }
 
 function swing(power: number, age: number) {
-  send({ type: 'swing', power, age });
+  send({ type: 'swing', power, age, ...racket.shot(performance.now() - age) });
   $('ball').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1 }], { duration: 180 });
 }
 
-const GO = { menu: 'Play', paused: 'Resume', over: 'Play again' };
+/** The two buttons between games, main one first. */
+const BUTTONS = { menu: ['Play', 'Learn the shots'], paused: ['Resume', 'Menu'], over: ['Play again', 'Menu'] };
+const POINT = 'Point the top of the phone at the screen while you press.';
+
+const swinging = () => screen === 'play' || screen === 'learn';
 
 function ready() {
-  const playing = screen === 'play';
-  $('pause').hidden = $('ball').hidden = !playing;
-  $('go').hidden = playing;
-  if (screen !== 'play') $('go').textContent = GO[screen];
-  if (screen === 'menu') say('Phone ready', 'Stand back from the screen, then press play here.');
-  else if (screen === 'paused') say('Paused', 'Resume when everyone is ready.');
-  else if (screen === 'over') say('Match over', 'Your result is on the big screen.');
+  $('pause').hidden = $('ball').hidden = !swinging();
+  $('finish').hidden = screen !== 'learn';
+  $('go').hidden = $('alt').hidden = swinging();
+  $('pause').textContent = screen === 'learn' ? 'Skip' : 'Pause';
+  if (screen !== 'play' && screen !== 'learn') [$('go').textContent, $('alt').textContent] = BUTTONS[screen] as [string, string];
+  if (screen === 'menu') say('Phone ready', POINT);
+  else if (screen === 'paused') say('Paused', POINT);
+  else if (screen === 'over') say('Match over', POINT);
+  else if (moving && screen === 'learn') say('Follow the big screen', 'Hold the phone tight, like a racket handle.');
   else if (moving) say('Swing to play', 'Hold the phone tight, like a racket handle.');
   else say('Tap the ball to swing', 'This phone is not sharing its movement. Allow motion access in the browser settings to swing for real.');
 }
@@ -64,11 +72,13 @@ function connect() {
     if (message.type === 'end') navigator.vibrate?.([80, 60, 80]);
     if (message.type === 'screen') {
       screen = message.screen;
+      // Started from the PC or the other phone: how it is held now is the best guess for "at the screen".
+      if (swinging() && !racket.aimed) racket.aim();
       ready();
     }
   };
   ws.onclose = (e) => {
-    $('pause').hidden = $('ball').hidden = $('go').hidden = true;
+    for (const id of ['pause', 'finish', 'ball', 'go', 'alt']) $(id).hidden = true;
     if (e.code === 4001) return say('Another phone took over', 'Scan the code again to use this one.');
     if (e.code === 4002) return say('The game was closed', 'Open Sofa Slam on the PC and scan the new code.');
     if (++tries > 8) return say('Cannot reach the game', 'Check this phone is on the same Wi-Fi as the PC, then scan the code again.');
@@ -88,12 +98,17 @@ async function stayAwake() {
 $('start').onclick = async () => {
   $('start').hidden = true;
   say('Connecting');
-  const motion = window.DeviceMotionEvent as (typeof DeviceMotionEvent & { requestPermission?: () => Promise<string> }) | undefined;
-  try {
-    await motion?.requestPermission?.();
-  } catch {
-    // Refused: tapping still works, and ready() says so.
-  }
+  // iPhones only ask inside the tap itself, so both requests start before anything is awaited.
+  // Refused: tapping still works, and ready() says so.
+  type Asks = { requestPermission?: () => Promise<string> } | undefined;
+  await Promise.allSettled([window.DeviceMotionEvent, window.DeviceOrientationEvent].map((e) => (e as Asks)?.requestPermission?.()));
+  addEventListener('deviceorientation', (e) => {
+    if (e.alpha !== null && e.beta !== null && e.gamma !== null) racket.push(e.alpha, e.beta, e.gamma, performance.now());
+  });
+  setInterval(() => {
+    const q = racket.tilt();
+    if (q) send({ type: 'tilt', q });
+  }, 60);
   addEventListener('devicemotion', (e) => {
     const r = e.rotationRate;
     if (!r || r.alpha === null) return;
@@ -112,7 +127,13 @@ $('start').onclick = async () => {
 
 // A hand gripping the phone touches the ball, so taps only count when the phone cannot feel movement.
 $('ball').onpointerdown = () => moving || swing(0.6, 0);
-$('go').onclick = $('pause').onclick = () => send({ type: 'press', screen });
+const press = (alt: boolean) => () => {
+  // Skip and Pause come mid-game, with the phone turned to be read, so they must not re-aim.
+  if (!swinging()) racket.aim();
+  send({ type: 'press', screen, alt });
+};
+$('go').onclick = $('pause').onclick = press(false);
+$('alt').onclick = $('finish').onclick = press(true);
 
 if (token) say('Your phone is the racket', 'Tap start, then allow motion access if your phone asks.');
 else {

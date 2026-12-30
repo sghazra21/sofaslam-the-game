@@ -1,5 +1,5 @@
 /**
- * Plays a whole match in a real browser with nobody at the PC: npm run watch-match -- <output folder> [solo|duo] [seconds]
+ * Plays a whole match in a real browser with nobody at the PC: npm run watch-match -- <output folder> [solo|duo|learn] [seconds]
  * Fake phones press Play, Pause, Resume and Play again. Saves pictures and reports frame rate and page errors.
  * Needs the game running (npm run play) and Chrome installed; set CHROME if it lives elsewhere.
  */
@@ -55,7 +55,7 @@ try {
   await run(`window.frames_ = 0; (function count() { frames_++; requestAnimationFrame(count); })()`);
   const links: string[] = await run(`[...document.querySelectorAll('.pair img')].map((i) => i.dataset.link)`);
   for (const link of mode === 'duo' ? links : links.slice(0, 1)) {
-    phones.push(spawn(process.execPath, ['scripts/fake-phone.ts', link, String(seconds)], { stdio: 'inherit' }));
+    phones.push(spawn(process.execPath, ['scripts/fake-phone.ts', link, String(seconds), mode], { stdio: 'inherit' }));
   }
 
   let before = '';
@@ -63,7 +63,7 @@ try {
   for (let i = 0; i < seconds; i++) {
     const frames = await run('frames_');
     await sleep(1000);
-    const now = await run(`document.querySelector('#paused').open ? 'paused' : document.querySelector('#results').open ? 'results' : 'play'`);
+    const now = await run(`document.querySelector('#paused').open ? 'paused' : document.querySelector('#results').open ? 'results' : !document.querySelector('#menu').hidden ? 'menu' : document.querySelector('#lesson').hidden ? 'play' : document.querySelector('#lesson h2').textContent`);
     if (now !== before) {
       console.log(i, now, 'frames per second', (await run('frames_')) - frames);
       await picture(`${String(i).padStart(3, '0')}-${now}`);

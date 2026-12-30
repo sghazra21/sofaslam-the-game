@@ -1,17 +1,22 @@
+import { SHOTS, type Quat, type Shot, type Swing } from './racket.ts';
+
 export type Slot = 0 | 1;
 
-/** What the PC is showing. It decides what the phone's button does. */
-const SCREENS = ['menu', 'play', 'paused', 'over'] as const;
+/** What the PC is showing. It decides what the phone's buttons do. */
+const SCREENS = ['menu', 'learn', 'play', 'paused', 'over'] as const;
 export type Screen = (typeof SCREENS)[number];
 
 /**
  * Phone to server. `age` is milliseconds since the fastest moment of the swing.
  * `press` names the screen the player was answering, so a late or double press does nothing.
+ * `alt` is the second button: learn from the menu, back to the menu from anywhere else.
+ * `tilt` is how the racket is held, so the one on screen can copy it.
  */
 export type PhoneMessage =
-  | { type: 'swing'; power: number; age: number }
+  | ({ type: 'swing'; power: number; age: number } & Swing)
+  | { type: 'tilt'; q: Quat }
   | { type: 'active'; level: number }
-  | { type: 'press'; screen: Screen };
+  | { type: 'press'; screen: Screen; alt: boolean };
 
 /** PC page to server, passed on to one phone. */
 export type HostMessage =
@@ -37,15 +42,22 @@ function parse(text: string): Record<string, unknown> | null {
 
 const within = (v: unknown, lo: number, hi: number): v is number => typeof v === 'number' && v >= lo && v <= hi;
 
+const isShot = (v: unknown): v is Shot => SHOTS.includes(v as Shot);
+
+// A little over 1 allows for rounding on the phone.
+const isQuat = (v: unknown): v is Quat => Array.isArray(v) && v.length === 4 && v.every((n) => within(n, -1.01, 1.01));
+
 const isScreen = (v: unknown): v is Screen => SCREENS.includes(v as Screen);
 
 export function readPhoneMessage(text: string): PhoneMessage | null {
   const m = parse(text);
-  if (m?.type === 'swing' && within(m.power, 0, 1) && within(m.age, 0, 1000)) {
-    return { type: 'swing', power: m.power, age: m.age };
+  if (m?.type === 'swing' && within(m.power, 0, 1) && within(m.age, 0, 1000) && isShot(m.shot)
+    && (m.aim === null || within(m.aim, -1, 1))) {
+    return { type: 'swing', power: m.power, age: m.age, shot: m.shot, aim: m.aim };
   }
+  if (m?.type === 'tilt' && isQuat(m.q)) return { type: 'tilt', q: m.q };
   if (m?.type === 'active' && within(m.level, 0, 1)) return { type: 'active', level: m.level };
-  if (m?.type === 'press' && isScreen(m.screen)) return { type: 'press', screen: m.screen };
+  if (m?.type === 'press' && isScreen(m.screen)) return { type: 'press', screen: m.screen, alt: m.alt === true };
   return null;
 }
 

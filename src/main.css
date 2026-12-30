@@ -59,7 +59,9 @@ legend { padding: 0; margin-bottom: 0.35rem; font-weight: 600; }
   background: var(--ball); color: var(--ink); border: 4px solid var(--ink); border-radius: 0.7rem;
   padding: 0.5rem 1.5rem; font-size: 1.6rem; font-weight: 700; box-shadow: 0 0.3rem 0 var(--ink);
 }
-#menu .go { position: sticky; bottom: 0.4rem; }
+#starts { position: sticky; bottom: 0.4rem; display: flex; gap: 0.7rem; }
+#starts .go { flex: 1; }
+#learn { background: var(--chalk); color: var(--ink); border: 4px solid var(--ink); border-radius: 0.7rem; padding: 0.5rem 1rem; font-size: 1.1rem; font-weight: 600; }
 @media (max-height: 850px) {
   #menu { padding-block: 1.5rem; }
   h1 { font-size: 2.9rem; margin-bottom: 0.4rem; }
@@ -80,6 +82,11 @@ legend { padding: 0; margin-bottom: 0.35rem; font-weight: 600; }
 #hud, #callout { --edge: 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 4px 0 var(--ink); }
 #tools { position: absolute; top: 1.2rem; right: 1.2rem; display: flex; gap: 0.5rem; pointer-events: auto; }
 #tools button, dialog button:not(.go) { background: var(--chalk); color: var(--ink); border: 3px solid var(--ink); border-radius: 0.5rem; padding: 0.35rem 0.9rem; font-weight: 600; }
+#lesson { position: absolute; top: 1.2rem; left: 1.2rem; display: grid; gap: 0.35rem; width: min(24rem, 60vw); padding: 0.8rem 1rem; background: var(--chalk); color: var(--ink); border: 4px solid var(--ink); border-radius: 0.6rem; pointer-events: auto; }
+#lesson h2 { font-size: 2rem; line-height: 1.1; }
+#lesson p { font-size: 1.2rem; }
+#lesson progress { width: 100%; height: 1rem; accent-color: var(--court); }
+#lesson button { justify-self: start; background: none; color: var(--ink); border: 3px solid var(--ink); border-radius: 0.5rem; padding: 0.2rem 0.8rem; font-weight: 600; }
 #callout { position: absolute; top: 24%; width: 100%; text-align: center; font-size: clamp(3rem, 7.5vw, 8rem); line-height: 1; font-weight: 700; text-shadow: var(--edge), 0 0.08em 0 var(--ink); opacity: 0; }
 
 dialog { margin: auto; width: min(92vw, 29rem); border-radius: 0; }

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Level } from '../src/game/bot.ts';
 import { calories } from '../src/game/calories.ts';
 import { hasWon, Match, serverFor, type GameEvent, type Slot } from '../src/game/match.ts';
+import type { Shot } from '../src/shared/racket.ts';
 import { COURT, launch, stepBall } from '../src/game/physics.ts';
 
 function seeded(seed: number) {
@@ -64,6 +65,54 @@ test('a well timed swing returns the ball', () => {
     if (run(match, 0.3).some((e) => e.type === 'hit' && e.slot === 0)) returned++;
   }
   assert.equal(returned, 20);
+});
+
+/** Feeds one practice ball, answers it on the cue, and reports the answer and where it landed. */
+function answer(seed: number, feed: 'easy' | 'lob', shot: Shot, aim: number | null, power = 0.5) {
+  const match = new Match([null, 'easy'], seeded(seed), 0, feed);
+  run(match, untilCue(match, 0));
+  match.swingBy(0, power, 0, shot, aim);
+  const events = run(match, 3);
+  const hit = events.find((e) => e.type === 'hit' && e.slot === 0);
+  const bounce = events.slice(events.indexOf(hit!)).find((e) => e.type === 'bounce');
+  assert.ok(hit?.type === 'hit' && bounce?.type === 'bounce', `${shot} was not returned`);
+  return { match, hit, bounce, events };
+}
+
+test('every shot goes where it is aimed and stays in', () => {
+  for (const shot of ['drive', 'topspin', 'slice', 'lob', 'smash'] as const) {
+    for (const aim of [-1, 0, 1]) for (const power of [0, 0.5, 1]) for (let seed = 1; seed <= 8; seed++) {
+      const { hit, bounce } = answer(seed, shot === 'smash' ? 'lob' : 'easy', shot, aim, power);
+      assert.equal(hit.shot, shot);
+      assert.ok(Math.abs(bounce.pos.x - aim * 2.9) < 0.6, `${shot} aimed ${aim} landed at ${bounce.pos.x}`);
+      assert.ok(bounce.pos.z < 0 && bounce.pos.z > -COURT.halfLength, `${shot} landed at ${bounce.pos.z}`);
+    }
+  }
+});
+
+test('a lob can be smashed, or left to drop and hit lower down', () => {
+  const smash = answer(1, 'lob', 'smash', 0);
+  assert.ok(smash.hit.pos.y > 1.7);
+  assert.ok(smash.bounce.speed > answer(1, 'easy', 'drive', 0).bounce.speed * 1.3);
+
+  const match = new Match([null, 'easy'], seeded(1), 0, 'lob');
+  run(match, untilCue(match, 0) + 0.1);
+  run(match, untilCue(match, 0));
+  match.swingBy(0, 0.5);
+  const hit = run(match, 0.3).find((e) => e.type === 'hit');
+  assert.ok(hit?.type === 'hit' && hit.shot === 'drive' && hit.pos.y < smash.hit.pos.y);
+});
+
+test('a smash at a low ball is only a drive', () => {
+  assert.equal(answer(1, 'easy', 'smash', 0).hit.shot, 'drive');
+});
+
+test('practice never scores and keeps feeding the player', () => {
+  const { match, events } = answer(2, 'easy', 'drive', 0);
+  events.push(...run(match, 20));
+  assert.deepEqual(match.score, [0, 0]);
+  assert.ok(!events.some((e) => e.type === 'point'));
+  assert.ok(events.filter((e) => e.type === 'hit' && e.slot === 1).length >= 3);
 });
 
 test('not swinging loses the point', () => {

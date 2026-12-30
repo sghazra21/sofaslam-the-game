@@ -58,11 +58,14 @@ The server refuses unknown tokens, PC connections from other origins, malformed 
 
 - First to 7, win by 2. Serve changes after the first point, then every two points.
 - A swing serves, or returns the ball when it is near. Swing speed sets power.
-- Timing sets direction: early pulls the ball across, late pushes it the other way. Badly timed shots can go out.
-- Players run to the ball automatically. With the webcam on, body position leads and the game helps a little. If a body is lost for half a second, automatic running takes over.
+- The path of the swing sets the shot and direction: across is a drive, across and up topspin, across and down slice, straight up a lob, straight down on a high ball a smash. Without orientation data, timing sets direction. Badly timed shots can go out.
+- Calibration: pressing Play, Learn, Resume or Play again takes the way the phone points as "towards the screen". Pause and Skip do not, because the phone is then turned to be read.
+- The racket on screen follows the phone's tilt.
+- Learn the shots: up to eight short lessons (moving only with the webcam on), each done after two good shots. Player 1 only.
+- Players run to the ball automatically. With the webcam on, body position leads (seated players lean; head and shoulders are enough) and the game helps a little. If a body is lost for half a second, automatic running takes over.
 - Bots follow the same physics and rules. Levels change reaction time, running speed, timing error, power and missed swings.
 - Two players get a split screen, each view behind its player.
-- Nobody needs the PC keyboard or mouse while playing. The phone shows one button for the current screen: Play, Pause, Resume or Play again. Each press names the screen it answers, so a late or double press does nothing. Choosing characters and level, and leaving a match, stay on the PC.
+- Nobody needs the PC keyboard or mouse while playing. The phone shows the buttons for the current screen: Play and Learn, Pause, Skip, Resume, Play again, Menu. Each press names the screen it answers, so a late or double press does nothing. Choosing characters and level stays on the PC.
 - Keyboard play works for testing: Space for player 1, Enter for player 2, with A/D and left/right to aim.
 
 ## Calories

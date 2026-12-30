@@ -18,12 +18,11 @@ function send(m: PhoneMessage) {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
 }
 
-const pick = <T>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
-
 function swing() {
   last = Date.now();
-  count.swings++;
-  send({ type: 'swing', power: 0.45 + Math.random() * 0.4, age: 20, shot: pick(SHOTS), aim: Math.random() * 2 - 1 });
+  // Every shot in turn, so each lesson gets its shot soon.
+  const shot = SHOTS[count.swings++ % SHOTS.length]!;
+  send({ type: 'swing', power: 0.45 + Math.random() * 0.4, age: 20, shot, aim: Math.random() * 2 - 1 });
 }
 
 ws.on('open', () => {

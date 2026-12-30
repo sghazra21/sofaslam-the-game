@@ -15,7 +15,8 @@ const mode = process.argv[3] ?? 'solo';
 const seconds = Number(process.argv[4] ?? 240);
 const game = process.env.GAME ?? 'http://localhost:8080/';
 const chrome = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-const port = 9333;
+// Its own port each time, so two runs can go side by side.
+const port = 9300 + (process.pid % 600);
 
 mkdirSync(out, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'sofa-slam-'));

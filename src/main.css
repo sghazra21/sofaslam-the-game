@@ -59,7 +59,8 @@ legend { padding: 0; margin-bottom: 0.35rem; font-weight: 600; }
   background: var(--ball); color: var(--ink); border: 4px solid var(--ink); border-radius: 0.7rem;
   padding: 0.5rem 1.5rem; font-size: 1.6rem; font-weight: 700; box-shadow: 0 0.3rem 0 var(--ink);
 }
-#starts { position: sticky; bottom: 0.4rem; display: flex; gap: 0.7rem; }
+/* Solid behind the buttons: on short screens the rest of the menu scrolls under them. */
+#starts { position: sticky; bottom: 0; display: flex; gap: 0.7rem; background: var(--court); padding-block: 0.5rem 0.7rem; box-shadow: 0 2rem 0 var(--court); }
 #starts .go { flex: 1; }
 #learn { background: var(--chalk); color: var(--ink); border: 4px solid var(--ink); border-radius: 0.7rem; padding: 0.5rem 1rem; font-size: 1.1rem; font-weight: 600; }
 @media (max-height: 850px) {

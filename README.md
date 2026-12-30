@@ -4,7 +4,7 @@ A cartoon tennis game you play by moving. Your phone is the racket, and the PC w
 
 This is Quick Play, the first phase. Golf, activity games and a campaign come later.
 
-Status: played end to end by simulated phones. Not yet tried with a real iPhone, a real Android phone, or people in front of the webcam.
+Status: played end to end by simulated phones. A first version has been played with a real phone. The shots, the racket tilt and playing seated in front of the webcam still need tuning with real people.
 
 ## Play
 
@@ -19,11 +19,25 @@ npm run play
 2. Choose who is playing, a character and a level.
 3. Scan the code with your phone. The first time, the phone warns that the page is not trusted, because this PC made its own certificate. Open the details and continue.
 4. Tap Start on the phone and allow motion access.
-5. Tap Play on the phone, then swing.
+5. Point the top of the phone at the screen and tap **Learn the shots** or **Play** while it points there. That is the calibration: it tells the game which way is forward.
 
 If Windows asks about network access for Node, allow private networks.
 
-After that, everything needed during a match is on the phone: Play, Pause, Resume and Play again. If the phone has no motion sensor, tap the ball on its screen to swing.
+After that, everything needed during a match is on the phone: Play, Learn the shots, Skip, Pause, Resume, Play again and Menu. If the phone has no motion sensor, tap the ball on its screen to swing.
+
+## Shots
+
+Hold the phone like a racket handle. The racket on the screen turns with it.
+
+| Swing | Shot |
+|-------|------|
+| Across your body | Drive. The ball goes the way you swing, left or right |
+| Across and up | Topspin: dips, then jumps forward |
+| Across and down | Slice |
+| Straight up | Lob |
+| Straight down on a high ball | Smash |
+
+If left and right feel wrong, pause, point the phone at the screen and tap Resume. That calibrates it again.
 
 For testing without a phone: Space swings for player 1 and Enter for player 2, A/D and left/right aim, Esc pauses.
 
@@ -35,7 +49,7 @@ Trusting it lets anyone holding `certs/` on this PC impersonate websites to that
 
 ## Webcam
 
-Tick "Move with my body" before playing. The body-tracking model is downloaded from Google when you first switch it on. Video stays on the PC.
+Tick "Move by leaning, using the webcam" before playing. Sitting is fine: it follows whatever it can see, such as only your head and shoulders. Lean left or right to move. The body-tracking model is downloaded from Google when you first switch it on. Video stays on the PC.
 
 ## Host it
 
@@ -55,6 +69,6 @@ npm run check
 npm run watch-match -- pictures duo
 ```
 
-`watch-match` needs the game running and Chrome installed. It plays a whole match with fake phones and saves pictures.
+`watch-match` needs the game running and Chrome installed. It plays a whole match with fake phones and saves pictures. Use `solo`, `duo` or `learn` (the tutorial).
 
 The design is in [docs/superpowers/specs/2026-12-22-quick-play-design.md](docs/superpowers/specs/2026-12-22-quick-play-design.md).

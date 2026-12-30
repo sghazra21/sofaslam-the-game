@@ -47,7 +47,7 @@ function ready() {
   else if (screen === 'paused') say('Paused', POINT);
   else if (screen === 'over') say('Match over', POINT);
   else if (moving && screen === 'learn') say('Follow the big screen', 'Hold the phone tight, like a racket handle.');
-  else if (moving) say('Swing to play', 'Hold the phone tight, like a racket handle.');
+  else if (moving) say('Swing to play', 'Hold the phone tight, like a racket handle. Lean it left or right to run.');
   else say('Tap the ball to swing', 'This phone is not sharing its movement. Allow motion access in the browser settings to swing for real.');
 }
 

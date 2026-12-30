@@ -12,6 +12,7 @@ import { LOOKS } from './looks.ts';
 import { portraits } from './render/portrait.ts';
 import { GameView } from './render/view.ts';
 import type { HostMessage, Screen, ServerMessage, Slot } from './shared/messages.ts';
+import { Steering } from './steering.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const SLOTS = [0, 1] as const;
@@ -68,6 +69,9 @@ function refreshMenu() {
   one!.querySelector('legend')!.textContent = duo ? 'Player 1' : 'You';
   two!.querySelector('legend')!.textContent = 'Player 2';
   two!.hidden = !duo;
+  // The picture cannot tell two people apart, so the webcam is for one player.
+  webcam.parentElement!.hidden = duo;
+  if (duo && webcam.checked) webcam.click();
 }
 
 function showPhone(slot: Slot) {
@@ -122,7 +126,10 @@ async function receive(message: ServerMessage) {
   }
   if (!human(slot) || paused.open) return;
   if (message.type === 'swing') match.swingBy(slot, message.power, message.age / 1000, message.shot, message.aim);
-  if (message.type === 'tilt') view.setTilt(slot, message.q);
+  if (message.type === 'tilt') {
+    view.setTilt(slot, message.q);
+    if (!webcam.checked) move(slot, steering[slot].steer(message.q, performance.now()));
+  }
   // Each activity message covers one second.
   if (message.type === 'active' && match.phase !== 'over') burned[slot]! += calories(message.level, weightKg(), 1);
 }
@@ -368,11 +375,18 @@ $('#mute').onclick = (e) => {
   setMuted(on);
 };
 
-// Webcam
+// Moving
 
 let stopCamera: (() => void) | null = null;
 const lastSeen = [0, 0];
 const bodies = new Bodies();
+const steering = [new Steering(), new Steering()] as const;
+
+/** Sends a player to a place, in metres to their right. Without news for half a second they run by themselves. */
+function move(slot: Slot, body: number | null) {
+  match.players[slot].body = body;
+  lastSeen[slot] = performance.now();
+}
 
 webcam.onchange = async () => {
   if (!webcam.checked) {
@@ -386,21 +400,19 @@ webcam.onchange = async () => {
   try {
     const { trackBodies } = await import('./camera.ts');
     stopCamera = await trackBodies(video, (people) => {
-      const lanes = bodies.see(people, playing === 'duo', performance.now());
-      for (const slot of SLOTS) {
-        if (lanes[slot] === null || !human(slot)) continue;
-        match.players[slot].body = lanes[slot];
-        lastSeen[slot] = performance.now();
-      }
+      const lane = bodies.see(people, performance.now());
+      if (lane !== null && human(0)) move(0, lane);
     });
     video.hidden = false;
     notice('Webcam on. Sit or stand where it can see your head, then lean left and right to move.');
   } catch (error) {
     console.warn('Webcam did not start', error);
     webcam.checked = false;
-    notice('The webcam did not start. Check that it is plugged in and allowed. You can still play; your player runs by itself.');
+    notice('The webcam did not start. Check that it is plugged in and allowed. You can still move by leaning your phone.');
   }
   webcam.disabled = false;
+  // Two players may have been chosen while the webcam was starting.
+  refreshMenu();
 };
 
 // Loop

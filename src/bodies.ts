@@ -33,42 +33,25 @@ const EDGE = 4;
 type Track = { centre: number; x: number; width: number; range: number; at: number };
 
 /**
- * Turns people in the picture into metres to each player's right. Each player's resting place is their centre, and
- * the range grows with how far they really move, so leaning on a sofa and stepping across a room both cover the court.
- * The camera faces the players, so its picture is flipped: whoever is on the left of the room is player 1.
+ * Turns people in the picture into metres to the player's right. The resting place is the centre, and the range grows
+ * with how far the player really moves, so leaning on a sofa and stepping across a room both cover the court.
+ * One player only: two people on a sofa overlap and swap places, so the picture cannot tell them apart.
  */
 export class Bodies {
-  private tracks: [Track | null, Track | null] = [null, null];
+  private track: Track | null = null;
 
-  /** Forget the resting places; wherever each player is next seen becomes their centre. */
+  /** Forget the resting place; wherever the player is next seen becomes the centre. */
   centre() {
-    this.tracks = [null, null];
+    this.track = null;
   }
 
-  see(people: Person[], duo: boolean, now: number): [number | null, number | null] {
-    const [first, second] = this.assign(people, duo);
-    return [this.follow(0, first, now), this.follow(1, second, now)];
-  }
-
-  private assign(people: Person[], duo: boolean): [Person | undefined, Person | undefined] {
-    if (!duo) {
-      const known = this.tracks[0];
-      // At first the player is the largest person; after that, whoever is nearest to where they were.
-      const score = (p: Person) => (known ? Math.abs(p.x - known.x) : -p.width);
-      return [[...people].sort((a, b) => score(a) - score(b))[0], undefined];
-    }
-    const sorted = [...people].sort((a, b) => b.x - a.x);
-    if (sorted.length > 1) return [sorted[0], sorted[1]];
-    const only = sorted[0];
-    if (!only) return [undefined, undefined];
-    const middle = ((this.tracks[0]?.centre ?? 0.75) + (this.tracks[1]?.centre ?? 0.25)) / 2;
-    return only.x >= middle ? [only, undefined] : [undefined, only];
-  }
-
-  private follow(slot: 0 | 1, person: Person | undefined, now: number): number | null {
+  see(people: Person[], now: number): number | null {
+    const known = this.track;
+    // At first the player is the largest person; after that, whoever is nearest to where they were.
+    const score = (p: Person) => (known ? Math.abs(p.x - known.x) : -p.width);
+    const person = [...people].sort((a, b) => score(a) - score(b))[0];
     if (!person) return null;
-    let t = this.tracks[slot];
-    if (!t) t = this.tracks[slot] = { centre: person.x, x: person.x, width: person.width, range: 0, at: now };
+    const t = (this.track ??= { centre: person.x, x: person.x, width: person.width, range: 0, at: now });
     const dt = Math.min(0.5, (now - t.at) / 1000);
     t.at = now;
     t.x += (person.x - t.x) * (1 - Math.exp(-dt / 0.06));

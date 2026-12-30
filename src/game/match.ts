@@ -24,7 +24,7 @@ export type Player = {
   bot: Level | null;
   /** Aim held on the keyboard: -1 left, 1 right, as that player sees it. */
   aim: number;
-  /** Body position from the webcam in metres, or null to run automatically. */
+  /** Where the webcam or a leaning phone puts the player, in metres to their right, or null to run automatically. */
   body: number | null;
 };
 

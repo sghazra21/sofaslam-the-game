@@ -19,7 +19,7 @@ Decided:
 
 ## Scope
 
-In: tennis against a bot (Easy, Medium, Hard) or a second local player, character choice, phone pairing, optional webcam movement, calorie estimate, hosting support.
+In: tennis against a bot (Easy, Medium, Hard) or a second local player, character choice, phone pairing, moving by leaning the phone, optional webcam movement for one player, calorie estimate, hosting support.
 
 Out for now: campaign, golf, activity games, online play between homes, accounts, spin from phone angle (needs real phone data first).
 
@@ -61,8 +61,8 @@ The server refuses unknown tokens, PC connections from other origins, malformed 
 - The path of the swing sets the shot and direction: across is a drive, across and up topspin, across and down slice, straight up a lob, straight down on a high ball a smash. Without orientation data, timing sets direction. Badly timed shots can go out.
 - Calibration: pressing Play, Learn, Resume or Play again takes the way the phone points as "towards the screen". Pause and Skip do not, because the phone is then turned to be read.
 - The racket on screen follows the phone's tilt.
-- Learn the shots: up to eight short lessons (moving only with the webcam on), each done after two good shots. Player 1 only.
-- Players run to the ball automatically. With the webcam on, body position leads (seated players lean; head and shoulders are enough) and the game helps a little. If a body is lost for half a second, automatic running takes over.
+- Learn the shots: eight short lessons (moving first), each done after two good shots. Player 1 only.
+- Players run to the ball automatically while the phone is upright. Leaning the phone left or right steers them; fast turns are swings and do not steer. Each phone steers its own player. The webcam is for one player only, and the phone then does not steer. With the webcam on, body position leads (seated players lean; head and shoulders are enough) and the game helps a little. If a body is lost for half a second, automatic running takes over.
 - Bots follow the same physics and rules. Levels change reaction time, running speed, timing error, power and missed swings.
 - Two players get a split screen, each view behind its player.
 - Nobody needs the PC keyboard or mouse while playing. The phone shows the buttons for the current screen: Play and Learn, Pause, Skip, Resume, Play again, Menu. Each press names the screen it answers, so a late or double press does nothing. Choosing characters and level stays on the PC.
@@ -78,7 +78,7 @@ Webcam video is processed in the PC browser and never sent. The pose model itsel
 
 ## Checks
 
-- Automated: swing detection, message validation, relay, certificate, ball physics, scoring, bot levels, calories, player assignment.
+- Automated: swing detection, message validation, relay, certificate, ball physics, scoring, bot levels, calories, phone steering.
 - Simulated: full matches played by bots, and fake phones playing through the real server. `npm run watch-match` plays whole matches in a real browser from the phones alone, saves pictures, and reports frame rate and page errors.
 - Not possible until real devices are used: iPhone and Android permission prompts, certificate acceptance, swing threshold tuning, webcam tracking of people.
 

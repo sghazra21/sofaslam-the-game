@@ -5,6 +5,8 @@ import type { Shot } from '../src/shared/racket.ts';
 
 test('each lesson needs its own shot twice, then the lessons end', () => {
   const lessons = new Lessons(false);
+  lessons.lean(-2);
+  lessons.lean(2);
   const twice = (shot: Shot, aim: number) => {
     assert.ok(lessons.hit({ shot, aim }));
     assert.ok(lessons.hit({ shot, aim }));
@@ -23,7 +25,7 @@ test('each lesson needs its own shot twice, then the lessons end', () => {
   assert.equal(lessons.current, undefined);
 });
 
-test('the webcam lesson wants a lean to each side', () => {
+test('the first lesson wants a lean to each side', () => {
   const lessons = new Lessons(true);
   const { title } = lessons.current!;
   for (const body of [null, 0.2, -1.5, -1.6, 0]) lessons.lean(body);

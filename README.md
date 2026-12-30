@@ -1,10 +1,10 @@
 # Sofa Slam
 
-A cartoon tennis game you play by moving. Your phone is the racket, and the PC webcam can follow your body. Play against the computer or against someone next to you.
+A cartoon tennis game you play by moving. Your phone is the racket, and leaning it moves your player. When you play alone, the PC webcam can follow your body instead. Play against the computer or against someone next to you.
 
 This is Quick Play, the first phase. Golf, activity games and a campaign come later.
 
-Status: played end to end by simulated phones. A first version has been played with a real phone. The shots, the racket tilt and playing seated in front of the webcam still need tuning with real people.
+Status: played end to end by simulated phones. A first version has been played with a real phone. The shots, the racket tilt, moving by leaning the phone and playing seated in front of the webcam still need tuning with real people.
 
 ## Play
 
@@ -47,9 +47,15 @@ Some phones refuse the live connection until they trust the certificate. Open `/
 
 Trusting it lets anyone holding `certs/` on this PC impersonate websites to that phone. Do not share that folder (git ignores it), and remove the certificate from the phone when you stop playing.
 
+## Moving
+
+Between swings, lean the phone left or right and your player runs that way. Hold it upright and they run to the ball by themselves. Quick movements count as swings and do not steer. The phone senses only how it is held, not where it is in the room, so walking around does not move your player.
+
 ## Webcam
 
-Tick "Move by leaning, using the webcam" before playing. Sitting is fine: it follows whatever it can see, such as only your head and shoulders. Lean left or right to move. The body-tracking model is downloaded from Google when you first switch it on. Video stays on the PC.
+For one player only: a single picture cannot reliably tell two people apart, so with two players each phone moves its own player.
+
+Tick "Move by leaning your body, using the webcam" before playing. The phone then only swings. Sitting is fine: it follows whatever it can see, such as only your head and shoulders. Lean left or right to move. The body-tracking model is downloaded from Google when you first switch it on. Video stays on the PC.
 
 ## Host it
 

@@ -8,7 +8,8 @@ const LEAN = 1;
 /** How far to one side, from 0 to 1, a shot must be aimed. */
 const SIDE = 0.35;
 
-const LEAN_LESSON: Lesson = { title: 'Move', how: 'Lean your head left, then right. Your player runs with you.' };
+const HEAD_LESSON: Lesson = { title: 'Move', how: 'Lean your head left, then right. Your player runs with you.' };
+const PHONE_LESSON: Lesson = { title: 'Move', how: 'Hold the phone up, then lean it left and right. Your player runs that way. Upright, they run by themselves.' };
 const SHOT_LESSONS: Lesson[] = [
   { title: 'Hit the ball', how: 'Swing when the ring around the ball closes. Any swing counts.', hit: () => true },
   { title: 'Send it left', how: 'Swing across your body, from right to left.', hit: ({ aim }) => aim !== null && aim < -SIDE },
@@ -29,7 +30,7 @@ export class Lessons {
   private side = 0;
 
   constructor(webcam: boolean) {
-    this.list = webcam ? [LEAN_LESSON, ...SHOT_LESSONS] : SHOT_LESSONS;
+    this.list = [webcam ? HEAD_LESSON : PHONE_LESSON, ...SHOT_LESSONS];
   }
 
   /** Undefined when every lesson is finished. */
@@ -49,7 +50,7 @@ export class Lessons {
   }
 
   lean(body: number | null) {
-    if (this.current !== LEAN_LESSON || body === null || Math.abs(body) < LEAN || Math.sign(body) === this.side) return;
+    if (this.current !== this.list[0] || body === null || Math.abs(body) < LEAN || Math.sign(body) === this.side) return;
     this.side = Math.sign(body);
     this.count();
   }

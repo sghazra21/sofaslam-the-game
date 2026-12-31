@@ -88,6 +88,47 @@ The design is in [docs/superpowers/specs/2026-12-22-quick-play-design.md](docs/s
 
 Rules and ball flight are plain TypeScript in `src/game/`. Jolt Physics (`src/render/physics.ts`) only moves what is for show: falling players, dropped rackets, loose balls and the net. The game still plays if it fails to load.
 
+## Screenshots
+
+Taken from matches played by simulated phones. The QR codes are pixelated.
+
+### Against the computer
+
+|  |  |  |
+|---|---|---|
+| ![solo 000 menu](docs/screenshots/all/solo-000-menu.jpg) | ![solo 008 play](docs/screenshots/all/solo-008-play.jpg) | ![solo 012 play](docs/screenshots/all/solo-012-play.jpg) |
+| ![solo 022 paused](docs/screenshots/all/solo-022-paused.jpg) | ![solo 024 play](docs/screenshots/all/solo-024-play.jpg) | ![solo 036 play](docs/screenshots/all/solo-036-play.jpg) |
+| ![solo 048 play](docs/screenshots/all/solo-048-play.jpg) | ![solo 060 play](docs/screenshots/all/solo-060-play.jpg) | ![solo 072 play](docs/screenshots/all/solo-072-play.jpg) |
+| ![solo 073 results](docs/screenshots/all/solo-073-results.jpg) | ![solo 075 play](docs/screenshots/all/solo-075-play.jpg) | ![solo menu](docs/screenshots/all/solo-menu.jpg) |
+
+### Two players
+
+|  |  |  |
+|---|---|---|
+| ![duo 000 menu](docs/screenshots/all/duo-000-menu.jpg) | ![duo 005 play](docs/screenshots/all/duo-005-play.jpg) | ![duo 012 play](docs/screenshots/all/duo-012-play.jpg) |
+| ![duo 024 play](docs/screenshots/all/duo-024-play.jpg) | ![duo 036 play](docs/screenshots/all/duo-036-play.jpg) | ![duo 048 play](docs/screenshots/all/duo-048-play.jpg) |
+| ![duo 060 play](docs/screenshots/all/duo-060-play.jpg) | ![duo 066 results](docs/screenshots/all/duo-066-results.jpg) | ![duo 068 play](docs/screenshots/all/duo-068-play.jpg) |
+| ![duo menu](docs/screenshots/all/duo-menu.jpg) |  |  |
+
+### Learn the shots
+
+|  |  |  |
+|---|---|---|
+| ![learn 000 menu](docs/screenshots/all/learn-000-menu.jpg) | ![learn 010 Move](docs/screenshots/all/learn-010-Move.jpg) | ![learn 011 Hit the ball](docs/screenshots/all/learn-011-Hit-the-ball.jpg) |
+| ![learn 012 Hit the ball](docs/screenshots/all/learn-012-Hit-the-ball.jpg) | ![learn 017 Send it left](docs/screenshots/all/learn-017-Send-it-left.jpg) | ![learn 020 Send it right](docs/screenshots/all/learn-020-Send-it-right.jpg) |
+| ![learn 024 Send it right](docs/screenshots/all/learn-024-Send-it-right.jpg) | ![learn 036 Send it right](docs/screenshots/all/learn-036-Send-it-right.jpg) | ![learn 048 Send it right](docs/screenshots/all/learn-048-Send-it-right.jpg) |
+| ![learn 060 Send it right](docs/screenshots/all/learn-060-Send-it-right.jpg) | ![learn 072 Send it right](docs/screenshots/all/learn-072-Send-it-right.jpg) | ![learn 074 paused](docs/screenshots/all/learn-074-paused.jpg) |
+| ![learn 084 paused](docs/screenshots/all/learn-084-paused.jpg) | ![learn 000 menu](docs/screenshots/all/learn-long-000-menu.jpg) | ![learn 002 Move](docs/screenshots/all/learn-long-002-Move.jpg) |
+| ![learn 003 Hit the ball](docs/screenshots/all/learn-long-003-Hit-the-ball.jpg) | ![learn 012 Hit the ball](docs/screenshots/all/learn-long-012-Hit-the-ball.jpg) | ![learn 019 Send it left](docs/screenshots/all/learn-long-019-Send-it-left.jpg) |
+| ![learn 024 Send it left](docs/screenshots/all/learn-long-024-Send-it-left.jpg) | ![learn 036 Send it left](docs/screenshots/all/learn-long-036-Send-it-left.jpg) | ![learn 048 Send it left](docs/screenshots/all/learn-long-048-Send-it-left.jpg) |
+| ![learn 060 Send it left](docs/screenshots/all/learn-long-060-Send-it-left.jpg) | ![learn 072 Send it left](docs/screenshots/all/learn-long-072-Send-it-left.jpg) | ![learn 084 Send it left](docs/screenshots/all/learn-long-084-Send-it-left.jpg) |
+| ![learn 096 Send it left](docs/screenshots/all/learn-long-096-Send-it-left.jpg) | ![learn 106 Send it right](docs/screenshots/all/learn-long-106-Send-it-right.jpg) | ![learn 108 Send it right](docs/screenshots/all/learn-long-108-Send-it-right.jpg) |
+| ![learn 120 Send it right](docs/screenshots/all/learn-long-120-Send-it-right.jpg) | ![learn 132 Send it right](docs/screenshots/all/learn-long-132-Send-it-right.jpg) | ![learn 144 Send it right](docs/screenshots/all/learn-long-144-Send-it-right.jpg) |
+| ![learn 153 Topspin](docs/screenshots/all/learn-long-153-Topspin.jpg) | ![learn 156 Topspin](docs/screenshots/all/learn-long-156-Topspin.jpg) | ![learn 168 Topspin](docs/screenshots/all/learn-long-168-Topspin.jpg) |
+| ![learn 180 Topspin](docs/screenshots/all/learn-long-180-Topspin.jpg) | ![learn 192 Topspin](docs/screenshots/all/learn-long-192-Topspin.jpg) | ![learn 204 Topspin](docs/screenshots/all/learn-long-204-Topspin.jpg) |
+| ![learn 216 Topspin](docs/screenshots/all/learn-long-216-Topspin.jpg) | ![learn 228 Topspin](docs/screenshots/all/learn-long-228-Topspin.jpg) | ![learn 240 Topspin](docs/screenshots/all/learn-long-240-Topspin.jpg) |
+| ![learn 252 paused](docs/screenshots/all/learn-long-252-paused.jpg) | ![learn menu](docs/screenshots/all/learn-long-menu.jpg) | ![learn menu](docs/screenshots/all/learn-menu.jpg) |
+
 ## Licence and commercial use
 
 The source is open to read, change and share for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Libraries it uses keep their own licences.

@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Sayan Ghosh Hazra (https://github.com/sghazra21/SofaSlam)
+Required Notice: Copyright 2026 Sayan Ghosh Hazra (https://github.com/sghazra21/sofaslam-the-game)
 
 # PolyForm Noncommercial License 1.0.0
 

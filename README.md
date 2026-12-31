@@ -80,3 +80,11 @@ npm run watch-match -- pictures duo
 The design is in [docs/superpowers/specs/2026-12-22-quick-play-design.md](docs/superpowers/specs/2026-12-22-quick-play-design.md).
 
 Rules and ball flight are plain TypeScript in `src/game/`. Jolt Physics (`src/render/physics.ts`) only moves what is for show: falling players, dropped rackets, loose balls and the net. The game still plays if it fails to load.
+
+## Licence and commercial use
+
+The source is open to read, change and share for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). Libraries it uses keep their own licences.
+
+Selling it, or using it in a business or paid product, needs a separate agreement. Commercial licences and purchase of the whole codebase are open to discussion: [open an issue](https://github.com/sghazra21/SofaSlam/issues/new) titled "Commercial" and leave a way to reach you. Issues are public, so leave out offer details.
+
+Code contributions are not accepted for now, so that all rights stay with one owner.

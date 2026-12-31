@@ -17,6 +17,8 @@ Status: played end to end by simulated phones. A first version has been played w
 You need Node 24 and a phone on the same Wi-Fi as the PC.
 
 ```
+git clone https://github.com/sghazra21/sofaslam-the-game.git
+cd sofaslam-the-game
 npm install
 npm run play
 ```
@@ -63,15 +65,14 @@ For one player only: a single picture cannot reliably tell two people apart, so 
 
 Tick "Move by leaning your body, using the webcam" before playing. The phone then only swings. Sitting is fine: it follows whatever it can see, such as only your head and shoulders. Lean left or right to move. The body-tracking model is downloaded from Google when you first switch it on. Video stays on the PC.
 
-## Host it
+## Run it on your own computer only
 
-Any Node host that supports WebSockets works. It must provide HTTPS, because phones only share motion data over HTTPS.
+Your phone connects to this game, so we recommend that you clone it and run it on your own laptop, on a home network you trust. Do not use a copy of it that someone else hosts, and do not put it on a public server.
 
-- Build: `npm install --include=dev && npm run build`
-- Start: `npm start`
-- The host must set `PORT`. That also turns off the local certificate.
-
-Run one copy only: the PC and its phones must reach the same process.
+- The phone talks to your laptop over your Wi-Fi.
+- Webcam pictures are processed in your browser and are not sent anywhere.
+- The certificate warning on the phone is expected for your own laptop's address only. Do not accept such a warning anywhere else.
+- Do not install the certificate as trusted. Continuing past the warning is enough.
 
 ## Checks
 

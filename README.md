@@ -4,6 +4,12 @@ A cartoon tennis game you play by moving. Your phone is the racket, and leaning 
 
 This is Quick Play, the first phase. Golf, activity games and a campaign come later.
 
+![Solo match against the computer](docs/screenshots/solo.jpg)
+
+| Two players, split screen | End of a match |
+|---|---|
+| ![Two players](docs/screenshots/two-players.jpg) | ![Match result](docs/screenshots/match-end.jpg) |
+
 Status: played end to end by simulated phones. A first version has been played with a real phone. The shots, the racket tilt, moving by leaning the phone and playing seated in front of the webcam still need tuning with real people.
 
 ## Play

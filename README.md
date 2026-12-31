@@ -72,7 +72,7 @@ Your phone connects to this game, so we recommend that you clone it and run it o
 - The phone talks to your laptop over your Wi-Fi.
 - Webcam pictures are processed in your browser and are not sent anywhere.
 - The certificate warning on the phone is expected for your own laptop's address only. Do not accept such a warning anywhere else.
-- Do not install the certificate as trusted. Continuing past the warning is enough.
+- Continuing past the warning is usually enough. Install the certificate only if your phone will not connect without it, and remove it when you stop playing (see the steps under Shots).
 
 ## Checks
 
